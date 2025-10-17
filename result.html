@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Prediction Results</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #1abc9c;
+            --accent-color: #e74c3c;
+            --warning-color: #f39c12;
+            --success-color: #2ecc71;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --text-color: #2c3e50;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 18px 20px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .navbar a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar a.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 180px;
+            box-shadow: var(--box-shadow);
+            z-index: 1;
+            border-radius: var(--border-radius);
+        }
+
+        .dropdown-content a {
+            color: var(--text-color);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.3s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+            color: var(--primary-color);
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .dropbtn {
+            background-color: transparent;
+            color: white;
+            padding: 18px 20px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+
+        .dropbtn i {
+            margin-left: 8px;
+        }
+
+        .dropdown:hover .dropbtn {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 2.2rem;
+        }
+
+        .result-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            max-width: 900px;
+            margin: 0 auto 40px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .selection-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .selection-info p {
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        .selection-info strong {
+            color: var(--primary-color);
+        }
+
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-radius: var(--border-radius);
+        }
+
+        .risk-level {
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .risk-level i {
+            margin-right: 10px;
+            font-size: 1.6rem;
+        }
+
+        .high-risk {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--accent-color);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .medium-risk {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: var(--warning-color);
+            border: 1px solid rgba(243, 156, 18, 0.3);
+        }
+
+        .low-risk {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .suggestions-section {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-top: 30px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .suggestions-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .suggestion-item {
+            margin-bottom: 15px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .suggestion-item:before {
+            content: "\f00c";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--secondary-color);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn:hover {
+            background-color: #16a085;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #243747;
+        }
+
+        .btn-danger {
+            background-color: var(--accent-color);
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        @media (max-width: 768px) {
+            .result-card {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <a href="home.html"><i class="fas fa-home"></i> Home</a>
+        <a href="prediction.html" class="active"><i class="fas fa-chart-line"></i> Prediction</a>
+        <div class="dropdown">
+            <button class="dropbtn">
+                <i class="fas fa-chart-bar"></i> Analysis
+                <i class="fas fa-caret-down"></i>
+            </button>
+            <div class="dropdown-content">
+                <a href="analysis.html">Crime Analysis</a>
+                <a href="city_analysis.html">City-wise Analysis</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">Crime Prediction Results</h1>
+
+        {% if prediction %}
+        <div class="result-card">
+            <div class="result-header">
+                <h2 class="result-title">Crime Prediction Analysis</h2>
+            </div>
+
+            <div class="selection-info">
+                <p>You selected: <strong>{{ a }}</strong> (State), <strong>{{ b }}</strong> (District), Year <strong>{{ c }}</strong>, Crime Type: <strong>{{ d }}</strong></p>
+            </div>
+
+            <div class="result-value">
+                <i class="fas fa-chart-line"></i> Predicted Crime Rate: <strong>{{ prediction }}</strong> incidents
+            </div>
+
+            {% if rate %}
+            <div class="risk-level {% if rate == 'High' %}high-risk{% elif rate == 'Moderate' %}medium-risk{% else %}low-risk{% endif %}">
+                {% if rate == 'High' %}
+                <i class="fas fa-exclamation-triangle"></i>
+                {% elif rate == 'Moderate' %}
+                <i class="fas fa-exclamation-circle"></i>
+                {% else %}
+                <i class="fas fa-check-circle"></i>
+                {% endif %}
+                Risk Level: {{ rate }}
+            </div>
+            {% endif %}
+
+            <div class="suggestions-section">
+                <h3 class="suggestions-title">Safety Recommendations</h3>
+                
+                {% if rate == 'High' %}
+                <div class="suggestion-item">Exercise extreme caution in this area, especially during nighttime hours.</div>
+                <div class="suggestion-item">Avoid walking alone and consider traveling in groups or using verified transportation services.</div>
+                <div class="suggestion-item">Keep emergency contacts readily available and share your location with trusted individuals.</div>
+                <div class="suggestion-item">Consider investing in additional home security measures like surveillance systems and sturdy locks.</div>
+                <div class="suggestion-item">Stay informed about local crime trends and join community watch programs.</div>
+                {% elif rate == 'Moderate' %}
+                <div class="suggestion-item">Maintain awareness of your surroundings, especially in less populated areas.</div>
+                <div class="suggestion-item">Take standard precautions like keeping valuables out of sight and securing doors and windows.</div>
+                <div class="suggestion-item">Follow basic safety guidelines when traveling at night.</div>
+                <div class="suggestion-item">Consider joining neighborhood watch programs to help monitor suspicious activities.</div>
+                <div class="suggestion-item">Report unusual behavior to local authorities promptly.</div>
+                {% else %}
+                <div class="suggestion-item">This area shows lower crime rates, but standard safety precautions are still recommended.</div>
+                <div class="suggestion-item">Continue practicing basic security measures for your home and personal belongings.</div>
+                <div class="suggestion-item">Stay alert in unfamiliar surroundings as a general safety practice.</div>
+                <div class="suggestion-item">Keep emergency numbers handy as a standard precaution.</div>
+                <div class="suggestion-item">Consider participating in community safety initiatives to help maintain low crime rates.</div>
+                {% endif %}
+                
+                {% if d == 'THEFT' %}
+                <div class="suggestion-item">Keep valuable items secured and out of sight, especially in public places.</div>
+                <div class="suggestion-item">Use anti-theft devices and secure locking systems for vehicles and properties.</div>
+                {% elif d == 'MURDER' or d == 'RAPE' or d == 'KIDNAPPING' %}
+                <div class="suggestion-item">Avoid isolated areas, particularly during late hours.</div>
+                <div class="suggestion-item">Consider self-defense classes and personal safety tools.</div>
+                <div class="suggestion-item">Always inform someone you trust about your whereabouts and expected return time.</div>
+                {% elif d == 'DOWRY_DEATHS' %}
+                <div class="suggestion-item">Be aware of resources for reporting domestic violence and harassment.</div>
+                <div class="suggestion-item">Know your legal rights and support organizations that can provide assistance.</div>
+                {% endif %}
+            </div>
+
+            <div class="action-buttons">
+                <a href="prediction.html" class="btn"><i class="fas fa-sync-alt"></i> New Prediction</a>
+                <a href="analysis.html" class="btn btn-primary"><i class="fas fa-chart-bar"></i> View Analysis</a>
+                <a href="#" onclick="window.print()" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Export Report</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="result-card">
+            <div class="result-header">
+                <h2 class="result-title">No Prediction Results</h2>
+            </div>
+            <p style="text-align: center; margin: 30px 0;">Please go back and complete the prediction form to generate results.</p>
+            <div class="action-buttons">
+                <a href="prediction.html" class="btn"><i class="fas fa-arrow-left"></i> Back to Prediction</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <p class="footer-note">This prediction is based on historical data and statistical models. It should be used as a general guideline only.</p>
+    </div>
+
+    <script>
+        // Add current year to the footer
+        document.addEventListener('DOMContentLoaded', function() {
+            const year = new Date().getFullYear();
+            document.querySelector('.footer-note').innerHTML += ` © ${year} Crime Prediction System.`;
+        });
+    </script>
+</body>
+</html>

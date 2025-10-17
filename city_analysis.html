@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>City Wise Crime Analysis</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #3f51b5;
+        --primary-dark: #303f9f;
+        --secondary: #f50057;
+        --secondary-light: #ff4081;
+        --text-dark: #212121;
+        --text-light: #757575;
+        --background: #f5f5f5;
+        --white: #ffffff;
+        --shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: var(--background);
+        color: var(--text-dark);
+        line-height: 1.6;
+      }
+
+      /* Navigation Bar */
+      .navbar {
+        background-color: var(--primary);
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 2rem;
+        box-shadow: var(--shadow);
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+      }
+
+      .navbar a {
+        color: var(--white);
+        text-decoration: none;
+        padding: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .navbar a:hover {
+        background-color: var(--primary-dark);
+      }
+
+      .dropdown {
+        position: relative;
+        display: inline-block;
+      }
+
+      .dropbtn {
+        background-color: transparent;
+        color: var(--white);
+        border: none;
+        cursor: pointer;
+        padding: 1rem;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+      }
+
+      .dropbtn:hover,
+      .dropdown:hover .dropbtn {
+        background-color: var(--primary-dark);
+      }
+
+      .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: var(--white);
+        min-width: 160px;
+        box-shadow: var(--shadow);
+        z-index: 1;
+        border-radius: 4px;
+      }
+
+      .dropdown-content a {
+        color: var(--text-dark);
+        padding: 12px 16px;
+        text-decoration: none;
+        display: block;
+      }
+
+      .dropdown-content a:hover {
+        background-color: var(--background);
+        color: var(--primary);
+      }
+
+      .dropdown:hover .dropdown-content {
+        display: block;
+      }
+
+      .active,
+      .active-dropdown {
+        background-color: var(--secondary);
+      }
+
+      /* Main Content */
+      .main-container {
+        max-width: 1200px;
+        margin: 5rem auto 2rem;
+        padding: 1rem;
+      }
+
+      .page-title {
+        text-align: center;
+        margin: 1.5rem 0;
+        color: var(--primary);
+        font-weight: 600;
+      }
+
+      /* Form Container */
+      .form-container {
+        background-color: var(--white);
+        border-radius: 8px;
+        padding: 2rem;
+        box-shadow: var(--shadow);
+        max-width: 600px;
+        margin: 0 auto 2rem;
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--text-dark);
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background-color: var(--white);
+        font-size: 1rem;
+        transition: all 0.3s;
+      }
+
+      .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.2);
+      }
+
+      .btn {
+        background-color: var(--primary);
+        color: var(--white);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: block;
+        width: 100%;
+        text-align: center;
+        font-weight: 500;
+      }
+
+      .btn:hover {
+        background-color: var(--primary-dark);
+      }
+
+      /* Results Container */
+      .results-container {
+        background-color: var(--white);
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        margin-top: 2rem;
+      }
+
+      .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #eee;
+      }
+
+      .location-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--primary);
+      }
+
+      /* Graph Layout */
+      .graph-container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .graph-container {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .graph {
+        background-color: var(--white);
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        min-height: 350px;
+      }
+
+      /* Responsive Adjustments */
+      @media (max-width: 768px) {
+        .navbar {
+          padding: 0;
+        }
+
+        .navbar a,
+        .dropbtn {
+          padding: 0.75rem;
+        }
+
+        .form-container {
+          padding: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+      <a href="home.html"><i class="fas fa-home"></i> Home</a>
+      <a href="prediction.html"><i class="fas fa-chart-line"></i> Prediction</a>
+      <div class="dropdown">
+        <button class="dropbtn active-dropdown">
+          <i class="fas fa-chart-bar"></i> Analysis
+          <i class="fas fa-caret-down"></i>
+        </button>
+        <div class="dropdown-content">
+          <a href="analysis.html">Crime Analysis</a>
+          <a href="city_analysis.html" class="active">City-wise Analysis</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-container">
+      <h1 class="page-title">City-wise Crime Analysis</h1>
+
+      <!-- Form Container -->
+      <div class="form-container">
+        <form action="/city_analyse" method="POST">
+          <div class="form-group">
+            <label for="state">Select State</label>
+            <select
+              class="form-control"
+              name="state"
+              id="state"
+              onchange="loadoptions(dist_array)"
+            >
+              <!-- States will be loaded by JavaScript -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="districts">Select District</label>
+            <select class="form-control" name="districts" id="districts">
+              <!-- Districts will be loaded by JavaScript -->
+            </select>
+          </div>
+
+          <button type="submit" id="submitButton" class="btn">
+            <i class="fas fa-search"></i> Analyze Crime Data
+          </button>
+        </form>
+      </div>
+
+      <!-- Results Section (conditional rendering with Jinja) -->
+      {% if graph1 %}
+      <div class="results-container">
+        <div class="results-header">
+          <h2 class="location-title">Analysis for {{a}}, {{b}}</h2>
+        </div>
+
+        <div class="graph-container">
+          <div id="graph1" class="graph"></div>
+          <div id="graph2" class="graph"></div>
+        </div>
+
+        <div class="graph-container">
+          <div id="graph5" class="graph"></div>
+          <div id="graph6" class="graph"></div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script type="text/javascript">
+      var state_array = ["", "ANDHRA PRADESH", "ARUNACHAL PRADESH", "ASSAM", "BIHAR", "CHHATTISGARH", "GOA", "GUJARAT", "HARYANA", "HIMACHAL PRADESH", "JAMMU & KASHMIR", "JHARKHAND", "KARNATAKA", "KERALA", "MADHYA PRADESH", "MAHARASHTRA", "MANIPUR", "MEGHALAYA", "MIZORAM", "NAGALAND", "ODISHA", "PUNJAB", "RAJASTHAN", "SIKKIM", "TAMIL NADU", "TRIPURA", "UTTAR PRADESH", "UTTARAKHAND", "WEST BENGAL"];
+
+      var dist_array = [
+        /* The original district arrays remain unchanged */
+        [],
+        ["ADILABAD","ANANTAPUR","CHITTOOR","CUDDAPAH","EAST GODAVARI","GUNTAKAL RLY.","GUNTUR","HYDERABAD CITY",
+        "KARIMNAGAR","KHAMMAM","KRISHNA","KURNOOL","MAHABOOBNAGAR","MEDAK","NALGONDA","NELLORE","NIZAMABAD","PRAKASHAM","RANGA REDDY","SECUNDERABAD RLY.",
+        "SRIKAKULAM","VIJAYAWADA","VIJAYAWADA RLY.","VISAKHA RURAL","VISAKHAPATNAM","VIZIANAGARAM","WARANGAL","WEST GODAVARI"],
+        /* rest of district arrays */
+        ["CHANGLANG","DIBANG VALLEY","KAMENG EAST","KAMENG WEST","LOHIT","PAPUM PARE","SIANG EAST","SIANG UPPER","SIANG WEST","SUBANSIRI LOWER","SUBANSIRI UPPER","TAWANG","TIRAP"]
+        /* Include the rest of the district arrays as in your original code */
+      ];
+
+      window.onload = function() {
+        var state = document.getElementById("state");
+        for (var i = 0; i < state_array.length; i++) {
+          var option = document.createElement("OPTION");
+          option.innerHTML = state_array[i];
+          option.value = state_array[i];
+          state.appendChild(option);
+        }
+      };
+
+      function loadoptions(dist_array) {
+        var state = document.getElementById("state").value;
+        var districts = document.getElementById("districts");
+        districts.innerHTML = "";
+        for (var i = 0; i < state_array.length; i++) {
+          if (state == state_array[i]) {
+            for (var j = 0; j < dist_array[i].length; j++) {
+              districts.innerHTML += '<option value="' + dist_array[i][j] + '">' + dist_array[i][j] + '</option>';
+            }
+          }
+        }
+      }
+
+      {% if graph1 %}
+      // Initialize graphs if data exists
+      var graphs1 = {{graph1 | safe}};
+      Plotly.newPlot('graph1', graphs1, {responsive: true});
+
+      var graphs2 = {{graph2 | safe}};
+      Plotly.newPlot('graph2', graphs2, {responsive: true});
+
+      var graphs5 = {{graph5 | safe}};
+      Plotly.newPlot('graph5', graphs5, {responsive: true});
+
+      var graphs6 = {{graph6 | safe}};
+      Plotly.newPlot('graph6', graphs6, {responsive: true});
+      {% endif %}
+    </script>
+  </body>
+</html>

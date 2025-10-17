@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>State-by-State Crime Prediction Dashboard</title>
+    <!-- Include Chart.js for visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- Include Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        --primary-color: #1e3a5f;
+        --secondary-color: #233856;
+        --accent-color: #0063b1;
+        --light-accent: #0078d4;
+        --text-color: #333;
+        --light-bg: #f3f6f9;
+        --border-color: #d1d9e6;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --transition: all 0.25s ease;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      }
+
+     
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+      body {
+        font-family: "Arial", sans-serif;
+        background-color: #f5f5f5;
+      }
+      .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .card {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      .chart-container {
+        height: 400px;
+        position: relative;
+        margin-bottom: 20px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      th {
+        background-color: #f8fafc;
+        font-weight: bold;
+      }
+      .trend-up {
+        color: #ef4444;
+      }
+      .trend-down {
+        color: #10b981;
+      }
+      .trend-stable {
+        color: #6b7280;
+      }
+      .filters {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      select {
+        padding: 8px;
+        border-radius: 4px;
+        border: 1px solid #d1d5db;
+      }
+      .header {
+        background-color: white;
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 80px;
+      }
+
+      .logo-container {
+        display: flex;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+      }
+
+      .logo i {
+        margin-right: 10px;
+        color: var(--accent-color);
+      }
+
+      .navbar {
+        height: 100%;
+      }
+
+      .nav-links {
+        display: flex;
+        height: 100%;
+        list-style: none;
+      }
+
+      .nav-item {
+        height: 100%;
+        position: relative;
+      }
+
+      .nav-item a,
+      .nav-item .dropbtn {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        padding: 0 1.5rem;
+        color: #495057;
+        text-decoration: none;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        transition: var(--transition);
+      }
+
+      .nav-item a:hover,
+      .nav-item .dropbtn:hover {
+        color: var(--accent-color);
+      }
+
+      .nav-item a.active {
+        color: var(--accent-color);
+        border-bottom: 3px solid var(--accent-color);
+      }
+
+      .dropbtn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: white;
+        min-width: 240px;
+        box-shadow: var(--shadow);
+        border-radius: 4px;
+        overflow: hidden;
+        top: 100%;
+        left: 0;
+        border: 1px solid var(--border-color);
+      }
+
+      .dropdown-content a {
+        color: #495057;
+        padding: 12px 20px;
+        text-decoration: none;
+        display: block;
+        border-bottom: 1px solid var(--border-color);
+        transition: var(--transition);
+      }
+
+      .dropdown-content a:last-child {
+        border-bottom: none;
+      }
+
+      .dropdown-content a:hover {
+        background-color: #f8f9fa;
+        color: var(--accent-color);
+        padding-left: 24px;
+      }
+
+      .nav-item:hover .dropdown-content {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header-container">
+        <div class="logo-container">
+          <a href="home.html" class="logo">
+            <i class="fas fa-shield-alt"></i>
+            CrimeAnalytics Portal
+          </a>
+        </div>
+        <nav class="navbar">
+          <ul class="nav-links">
+            <li class="nav-item">
+              <a href="home.html" class="active">Home</a>
+            </li>
+            <li class="nav-item">
+              <a href="prediction.html">Prediction</a>
+            </li>
+            <li class="nav-item">
+              <button class="dropbtn">
+                Analysis
+                <i class="fas fa-chevron-down" style="font-size: 0.8rem"></i>
+              </button>
+              <div class="dropdown-content">
+                <a href="analysis.html">Crime Analysis</a>
+                <a href="city_analysis.html">Citywise Analysis</a>
+              </div>
+            </li>
+           
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <div class="dashboard-container">
+      <h1 class="text-3xl font-bold mb-6 text-center">
+        State-by-State Crime Prediction Dashboard
+      </h1>
+
+      <div class="card">
+        <div class="filters">
+          <div>
+            <label class="font-medium mr-2">Crime Type:</label>
+            <select id="crimeTypeSelect">
+              <option value="violentCrime">Violent Crime</option>
+              <option value="propertyCrime">Property Crime</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="font-medium mr-2">Sort By:</label>
+            <select id="sortBySelect">
+              <option value="state">State (A-Z)</option>
+              <option value="crime">Crime Rate (High-Low)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <canvas id="crimeChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="text-xl font-semibold mb-4">State Crime Predictions</h2>
+        <div class="overflow-x-auto">
+          <table id="crimeTable">
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>Violent Crime</th>
+                <th>Property Crime</th>
+                <th>Trend</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Table data will be populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-6 text-sm text-gray-500">
+          <p>* Crime rates shown as incidents per 100,000 population</p>
+          <p>
+            * Predictions based on historical crime data analysis and trend
+            forecasting
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Sample crime prediction data
+      const crimeData = [
+        {
+          state: "AP",
+          violentCrime: 420,
+          propertyCrime: 2180,
+          trend: "decrease",
+        },
+        {
+          state: "BIHAR",
+          violentCrime: 410,
+          propertyCrime: 2350,
+          trend: "increase",
+        },
+        {
+          state: "KERALA",
+          violentCrime: 380,
+          propertyCrime: 2280,
+          trend: "decrease",
+        },
+        {
+          state: "ASSAM",
+          violentCrime: 350,
+          propertyCrime: 1450,
+          trend: "stable",
+        },
+        {
+          state: "GOA",
+          violentCrime: 425,
+          propertyCrime: 1980,
+          trend: "increase",
+        },
+        {
+          state: "TL",
+          violentCrime: 305,
+          propertyCrime: 1540,
+          trend: "decrease",
+        },
+        {
+          state: "TN",
+          violentCrime: 295,
+          propertyCrime: 1870,
+          trend: "stable",
+        },
+        {
+          state: "GA",
+          violentCrime: 370,
+          propertyCrime: 2150,
+          trend: "increase",
+        },
+        {
+          state: "NC",
+          violentCrime: 330,
+          propertyCrime: 2020,
+          trend: "decrease",
+        },
+        {
+          state: "MI",
+          violentCrime: 450,
+          propertyCrime: 1690,
+          trend: "stable",
+        },
+      ];
+
+      // DOM elements
+      const crimeTypeSelect = document.getElementById("crimeTypeSelect");
+      const sortBySelect = document.getElementById("sortBySelect");
+      const crimeTable = document
+        .getElementById("crimeTable")
+        .getElementsByTagName("tbody")[0];
+
+      // Initialize chart
+      let crimeChart;
+      let selectedCrimeType = "violentCrime";
+      let sortBy = "state";
+
+      // Initialize the dashboard
+      function initDashboard() {
+        createChart();
+        updateTable();
+
+        // Add event listeners
+        crimeTypeSelect.addEventListener("change", function () {
+          selectedCrimeType = this.value;
+          updateChart();
+          updateTable();
+        });
+
+        sortBySelect.addEventListener("change", function () {
+          sortBy = this.value;
+          updateChart();
+          updateTable();
+        });
+      }
+
+      // Create chart
+      function createChart() {
+        const ctx = document.getElementById("crimeChart").getContext("2d");
+
+        // Sort data
+        const sortedData = getSortedData();
+
+        // Prepare data for chart
+        const labels = sortedData.map((item) => item.state);
+        const values = sortedData.map((item) => item[selectedCrimeType]);
+
+        crimeChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label:
+                  selectedCrimeType === "violentCrime"
+                    ? "Violent Crime Rate"
+                    : "Property Crime Rate",
+                data: values,
+                backgroundColor:
+                  selectedCrimeType === "violentCrime" ? "#8884d8" : "#82ca9d",
+                borderColor:
+                  selectedCrimeType === "violentCrime" ? "#7771d6" : "#70c896",
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                title: {
+                  display: true,
+                  text: "Incidents per 100,000 population",
+                },
+              },
+              x: {
+                title: {
+                  display: true,
+                  text: "State",
+                },
+              },
+            },
+            plugins: {
+              title: {
+                display: true,
+                text:
+                  selectedCrimeType === "violentCrime"
+                    ? "Predicted Violent Crime Rates by State"
+                    : "Predicted Property Crime Rates by State",
+                font: {
+                  size: 16,
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    return `${context.raw} per 100,000`;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      // Update chart with new data
+      function updateChart() {
+        // Sort data
+        const sortedData = getSortedData();
+
+        // Update chart title
+        crimeChart.options.plugins.title.text =
+          selectedCrimeType === "violentCrime"
+            ? "Predicted Violent Crime Rates by State"
+            : "Predicted Property Crime Rates by State";
+
+        // Update dataset label
+        crimeChart.data.datasets[0].label =
+          selectedCrimeType === "violentCrime"
+            ? "Violent Crime Rate"
+            : "Property Crime Rate";
+
+        // Update colors
+        crimeChart.data.datasets[0].backgroundColor =
+          selectedCrimeType === "violentCrime" ? "#8884d8" : "#82ca9d";
+        crimeChart.data.datasets[0].borderColor =
+          selectedCrimeType === "violentCrime" ? "#7771d6" : "#70c896";
+
+        // Update data
+        crimeChart.data.labels = sortedData.map((item) => item.state);
+        crimeChart.data.datasets[0].data = sortedData.map(
+          (item) => item[selectedCrimeType]
+        );
+
+        crimeChart.update();
+      }
+
+      // Update table with sorted data
+      function updateTable() {
+        // Clear table
+        crimeTable.innerHTML = "";
+
+        // Sort data
+        const sortedData = getSortedData();
+
+        // Populate table
+        sortedData.forEach((item) => {
+          const row = crimeTable.insertRow();
+
+          // State cell
+          const stateCell = row.insertCell(0);
+          stateCell.textContent = item.state;
+
+          // Violent crime cell
+          const violentCell = row.insertCell(1);
+          violentCell.textContent = item.violentCrime;
+          if (selectedCrimeType === "violentCrime") {
+            violentCell.classList.add("font-bold");
+          }
+
+          // Property crime cell
+          const propertyCell = row.insertCell(2);
+          propertyCell.textContent = item.propertyCrime;
+          if (selectedCrimeType === "propertyCrime") {
+            propertyCell.classList.add("font-bold");
+          }
+
+          // Trend cell
+          const trendCell = row.insertCell(3);
+          trendCell.innerHTML = getTrendHTML(item.trend);
+        });
+      }
+
+      // Get sorted data based on current selections
+      function getSortedData() {
+        return [...crimeData].sort((a, b) => {
+          if (sortBy === "state") {
+            return a.state.localeCompare(b.state);
+          } else {
+            return b[selectedCrimeType] - a[selectedCrimeType];
+          }
+        });
+      }
+
+      // Get HTML for trend indicator
+      function getTrendHTML(trend) {
+        let icon, color, label;
+
+        switch (trend) {
+          case "increase":
+            icon = "&#x2197;"; // Up-right arrow
+            color = "trend-up";
+            label = "Increase";
+            break;
+          case "decrease":
+            icon = "&#x2198;"; // Down-right arrow
+            color = "trend-down";
+            label = "Decrease";
+            break;
+          default:
+            icon = "&#x2212;"; // Minus sign
+            color = "trend-stable";
+            label = "Stable";
+        }
+
+        return `<span class="${color}">${icon} ${label}</span>`;
+      }
+
+      // Initialize the dashboard when the page loads
+      window.onload = initDashboard;
+    </script>
+  </body>
+</html>
